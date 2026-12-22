@@ -1,4 +1,9 @@
+import warnings
+
+import pytest
+
 from reportportal_client.helpers.markdown_helpers import (
+    MARKDOWN_MODE,
     ONE_SPACE,
     TABLE_INDENT,
     as_code,
@@ -54,11 +59,22 @@ MIN_ROW_WIDTH_EXPECTED_TABLE_TRANSPOSE_PAD = (
 
 
 def test_as_markdown():
-    assert as_markdown("hello") == "!!!MARKDOWN_MODE!!!hello"
+    with pytest.warns(DeprecationWarning, match="as_markdown"):
+        assert as_markdown("hello") == "hello"
+
+
+def test_markdown_mode_constant():
+    assert MARKDOWN_MODE == "!!!MARKDOWN_MODE!!!"
 
 
 def test_to_markdown_script():
-    assert as_code("groovy", "hello") == "!!!MARKDOWN_MODE!!!```groovy\nhello\n```"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert as_code("groovy", "hello") == "```groovy\nhello\n```"
+
+
+def test_to_markdown_script_no_language():
+    assert as_code(None, "hello") == "```\nhello\n```"
 
 
 def test_format_data_table():
