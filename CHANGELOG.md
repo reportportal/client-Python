@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+### Changed
+- `as_code` helper no longer adds the `!!!MARKDOWN_MODE!!!` prefix, by @DzmitryHumianiuk
+### Deprecated
+- `as_markdown` helper, it now returns the message unchanged, the markdown marker is no longer needed, by @DzmitryHumianiuk
 
 ## [5.8.0]
 ### Fixed

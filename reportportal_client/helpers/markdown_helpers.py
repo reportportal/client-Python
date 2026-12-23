@@ -1,8 +1,10 @@
 """A set of utility methods for reporting to ReportPortal."""
 
+import warnings
 from itertools import zip_longest
 from typing import Any, Optional, Sequence
 
+# Legacy marker, no longer added to messages. Kept for code that strips it from old stored log messages.
 MARKDOWN_MODE = "!!!MARKDOWN_MODE!!!"
 NEW_LINE = "\n"
 ONE_SPACE = "\xa0"
@@ -17,12 +19,21 @@ LOGICAL_SEPARATOR = NEW_LINE + NEW_LINE + "---" + NEW_LINE + NEW_LINE
 
 
 def as_markdown(message: str) -> str:
-    """Add special prefix to make log message being processed as markdown.
+    """Return the message unchanged.
 
-    :param message: Message to be marked as markdown
-    :return: Message with markdown marker
+    Deprecated: the markdown marker prefix is no longer needed. The ReportPortal log view renders markdown when the
+    user turns on its markdown mode, and log readers ignore the marker.
+
+    :param message: Log message
+    :return: The same message
     """
-    return MARKDOWN_MODE + message
+    warnings.warn(
+        message="`as_markdown` function is deprecated since 5.8.1 and will be subject for removing in the next major"
+        " version. The markdown marker is no longer needed, log the message as is.",
+        category=DeprecationWarning,
+        stacklevel=2,
+    )
+    return message
 
 
 def as_code(language: Optional[str], script: Optional[str]) -> str:
@@ -33,7 +44,7 @@ def as_code(language: Optional[str], script: Optional[str]) -> str:
     :return: Message to be sent to ReportPortal
     """
     lang = language or ""
-    return as_markdown(f"```{lang}\n{script}\n```")
+    return f"```{lang}\n{script}\n```"
 
 
 def calculate_col_sizes(table: list[Sequence[str]]) -> list[int]:
