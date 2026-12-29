@@ -182,6 +182,22 @@ async def test_no_retry_on_not_retryable_error():
 
 
 @pytest.mark.asyncio
+async def test_retry_raises_last_exception_before_python_311():
+    first_error = aiohttp.ServerConnectionError("first")
+    last_error = aiohttp.ServerConnectionError("last")
+    session = RetryingClientSession(max_retry_number=1, base_retry_delay=0)
+    session._client.get = mock.AsyncMock(side_effect=[first_error, last_error])
+
+    with mock.patch("reportportal_client._internal.aio.http.sys.version_info", (3, 10, 0)):
+        with pytest.raises(aiohttp.ServerConnectionError) as exc_info:
+            await session.get("http://localhost")
+
+    assert exc_info.value is last_error
+    assert session._client.get.await_count == 2
+    await session.close()
+
+
+@pytest.mark.asyncio
 async def test_auth_header_added_to_request():
     """Test that auth header is added to requests when auth is configured."""
     port = 8006
