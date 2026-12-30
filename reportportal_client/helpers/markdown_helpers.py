@@ -53,14 +53,7 @@ def calculate_col_sizes(table: list[Sequence[str]]) -> list[int]:
     :param table: Table data as list of rows
     :return: List of maximum widths for each column
     """
-    if not table:
-        return []
-    if len(table) == 1:
-        cols = table
-    else:
-        # noinspection PyArgumentList
-        cols = list(zip_longest(*table))
-    return [max(len(str(cell)) for cell in col if cell is not None) for col in cols]
+    return [max(len(str(cell)) for cell in col if cell is not None) for col in zip_longest(*table)]
 
 
 def calculate_table_size(col_sizes: list[int]) -> int:
@@ -86,7 +79,7 @@ def transpose_table(table: list[Sequence[Any]]) -> list[Sequence[Any]]:
     if not table:
         return []
     if len(table) == 1:
-        transposed = table
+        return [[cell] for cell in table[0]]
     else:
         # noinspection PyArgumentList
         transposed = list(zip_longest(*table))
