@@ -77,6 +77,16 @@ def test_to_markdown_script_no_language():
     assert as_code(None, "hello") == "```\nhello\n```"
 
 
+def test_format_header_only_table():
+    result = format_data_table([["a", "long"]])
+    assert result.replace(ONE_SPACE, " ") == "    | a | long |\n    |---|------|"
+
+
+def test_format_header_only_table_transposed():
+    result = format_data_table([["first", "other"]], max_table_size=10)
+    assert result.replace(ONE_SPACE, " ") == "    | first |\n    | other |"
+
+
 def test_format_data_table():
     table = [["var_a", "var_b", "result"], ["2", "2", "4"], ["1", "2", "3"]]
     assert format_data_table(table) == TWO_ROWS_EXPECTED_TABLE
