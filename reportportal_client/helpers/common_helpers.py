@@ -421,6 +421,8 @@ def guess_content_type_from_bytes(data: Union[bytes, bytearray, list[int]]) -> s
         my_data = my_data[:BYTES_TO_READ_FOR_DETECTION]
 
     if not is_binary(my_data):
+        if re.match(rb"%PDF-[0-9]\.[0-9][\r\n]", my_data):
+            return "application/pdf"
         return "text/plain"
 
     # images

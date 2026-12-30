@@ -155,6 +155,15 @@ def test_binary_content_type_detection(file, expected_type):
     assert guess_content_type_from_bytes(content) == expected_type
 
 
+@pytest.mark.parametrize("convert", [bytes, bytearray, list])
+def test_pdf_with_text_only_prefix(convert):
+    assert guess_content_type_from_bytes(convert(b"%PDF-1.4\n1 0 obj\n")) == "application/pdf"
+
+
+def test_pdf_mention_in_plain_text():
+    assert guess_content_type_from_bytes(b"%PDF files are supported") == "text/plain"
+
+
 @pytest.mark.parametrize(
     "value, expected_result",
     [
